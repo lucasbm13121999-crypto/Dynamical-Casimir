@@ -124,7 +124,10 @@ def fixed_geometry():
             specPlt = np.zeros(uPlt.size)
             
             for j in range(uPlt.size):
-                specPlt[j] = 1/(36*9*np.pi*c**6)*(1/Npa-1/Nperp)**2*(rpa*rperp**2)**2*Om1**6*emissionIntegrand(uPlt[j]-1, Om1, gamma)
+                #correção resub: 1/2pi
+                specPlt[j] = 1/(36*9*np.pi*c**6)*(1/Npa-1/Nperp)**2*(rpa*rperp**2)**2*Om1**6*emissionIntegrand(uPlt[j]-1, Om1, gamma)*(8)
+
+
             
             # Plota no eixo 1 (ax1)
             ax1.plot(uPlt, specPlt,color=colors[i], label=f'$\Omega={arrayOm[i]/wT:g}\,\omega_T$')
@@ -153,7 +156,20 @@ def fixed_geometry():
         fPlt_GHz=omPlt*1e-9/(2*np.pi)
         # Plota no eixo 2 (ax2) usando loglog
         ax2.loglog(fPlt_GHz, emissionPlt2,color='black') 
-        
+
+        # --- ADICIONADO: Marcando f_T no eixo x de ax2 ---
+        fT_GHz = wT * 1e-9 / (2 * np.pi)  # f_T em GHz
+        # Extraindo uma cor marcante do mapa viridis (ex: 0.45 para um verde-azulado)
+        cor_destaque = plt.cm.viridis(0.45)
+        # Adiciona a linha vertical tracejada
+        ax2.axvline(x=fT_GHz, color=cor_destaque, linestyle='--', linewidth=1.0)
+        # Adiciona o rótulo de texto na horizontal
+        # Deslocamos o texto levemente para a direita (x * 1.15) para não cruzar a linha
+        # O 'y' é posicionado um pouco acima do limite inferior do eixo y (escala log)
+        ax2.text(fT_GHz * 1.15, ax2.get_ylim()[0] * 1.2, r'$\omega_{\rm{T}}/(2\pi)$', 
+                 color=cor_destaque, fontsize=10, ha='left', va='bottom')
+        # ------------------------------------------------
+
         ax2.set_ylabel(r'$\Gamma/\Gamma_{\rm{qs}}$')
         ax2.set_xlabel(r'$\Omega/(2\pi)$ (GHz)')
         ax2.grid(True, linestyle=':', alpha=0.25)
@@ -261,7 +277,7 @@ def optimized_geometry():
         
         for i in range(len(excList)):
             for j in range(rpaPlt.size):
-                emissionPlt1[i,j] = emissionBST(rpaPlt[j], excList[i])
+                emissionPlt1[i,j] = emissionBST(rpaPlt[j], excList[i])*(8)
             # MUDANÇA DE UNIDADE m->um
             ax1.loglog(rpaPlt*1e6, emissionPlt1[i],color=colorsA[i],label=f'$e={excList[i]:.2f}$')
         #ax1.set_ylim(1e-16,1e-12)
@@ -312,5 +328,5 @@ def optimized_geometry():
     plot_combined_prl(excList, 1e-6, 1e-4, rpaList)
 
 #MAIN
-#fixed_geometry()
+fixed_geometry()
 optimized_geometry()
